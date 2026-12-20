@@ -56,7 +56,7 @@ impl FileConfig {
         }
 
         if let Some(keys) = self.keys {
-            keys.merge_into(&mut config.keys);
+            keys.merge_into(&mut config.keys)?;
         }
 
         if let Some(updates) = self.updates {
@@ -198,17 +198,35 @@ impl FileDownloadConfig {
     }
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum FileKeyPatterns {
+    Single(String),
+    Multiple(Vec<String>),
+}
+
 #[derive(Debug, Deserialize, Default)]
+#[serde(transparent)]
 pub struct FileKeysConfig {
-    #[serde(flatten)]
-    pub overrides: Option<std::collections::HashMap<String, String>>,
+    overrides: std::collections::HashMap<String, FileKeyPatterns>,
 }
 
 impl FileKeysConfig {
-    fn merge_into(self, config: &mut KeysConfig) {
-        if let Some(overrides) = self.overrides {
-            config.overrides.extend(overrides);
+    fn merge_into(self, config: &mut KeysConfig) -> Result<(), AppError> {
+        for (action, value) in self.overrides {
+            let patterns = match value {
+                FileKeyPatterns::Single(key) => vec![key],
+                FileKeyPatterns::Multiple(keys) => keys,
+            };
+            if patterns.is_empty() {
+                return Err(AppError::ConfigValidation {
+                    code: "KEY_BINDINGS_EMPTY",
+                    details: format!("[keys] {action} requires at least one key pattern"),
+                });
+            }
+            config.overrides.insert(action, patterns);
         }
+        Ok(())
     }
 }
 

@@ -1,0 +1,1 @@
+- Bind more than one key or sequence to the same action with an array in `[keys]`, for example `open_chat = ["Enter", "l", "д"]`.

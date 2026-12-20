@@ -140,7 +140,7 @@ fn help_groups_join_all_keys_of_an_action() {
 #[test]
 fn rebinding_an_action_changes_its_key_label_and_keeps_its_row() {
     let mut overrides = std::collections::HashMap::new();
-    overrides.insert("select_next_chat".to_owned(), "n".to_owned());
+    overrides.insert("select_next_chat".to_owned(), vec!["n".to_owned()]);
     let rebound = Keymap::with_overrides(&overrides).help_groups(KeyContext::ChatList);
     let default = Keymap::default().help_groups(KeyContext::ChatList);
 

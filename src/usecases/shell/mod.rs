@@ -75,7 +75,7 @@ pub struct OrchestratorConfig {
     /// Maximum file size (in bytes) for auto-download.
     pub max_auto_download_bytes: u64,
     /// Action name → key pattern overrides of the default keymap.
-    pub key_overrides: HashMap<String, String>,
+    pub key_overrides: HashMap<String, Vec<String>>,
 }
 
 impl Default for OrchestratorConfig {
