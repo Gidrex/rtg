@@ -4,6 +4,7 @@ use ratatui::{
     widgets::{Block, Borders, Padding},
     Frame,
 };
+use unicode_width::UnicodeWidthStr;
 
 use crate::domain::{
     keymap::{HelpGroup, KeyContext},
@@ -49,7 +50,7 @@ fn build_hotkey_lines(groups: &[HelpGroup]) -> Vec<Line<'static>> {
     let max_key_width = groups
         .iter()
         .flat_map(|g| &g.entries)
-        .map(|e| e.key_label.len())
+        .map(|e| e.key_label.width())
         .max()
         .unwrap_or(0);
 
@@ -63,7 +64,8 @@ fn build_hotkey_lines(groups: &[HelpGroup]) -> Vec<Line<'static>> {
             styles::help_popup_group_style(),
         )));
         for entry in &group.entries {
-            let padded_key = format!("{:<width$}", entry.key_label, width = max_key_width);
+            let padding = " ".repeat(max_key_width - entry.key_label.width());
+            let padded_key = format!("{}{padding}", entry.key_label);
             lines.push(Line::from(vec![
                 Span::raw(ROW_INDENT),
                 Span::styled(padded_key, styles::help_popup_key_style()),
@@ -151,6 +153,17 @@ mod tests {
                 "  q          quit",
             ]
         );
+    }
+
+    #[test]
+    fn cyrillic_alternatives_take_one_column_per_letter() {
+        let groups = [HelpGroup {
+            title: "Navigation",
+            entries: vec![entry("j / о", "next"), entry("k", "previous")],
+        }];
+        let lines = build_hotkey_lines(&groups);
+        assert_eq!(line_text(&lines[1]), "  j / о  next");
+        assert_eq!(line_text(&lines[2]), "  k      previous");
     }
 
     #[test]

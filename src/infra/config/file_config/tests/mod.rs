@@ -298,6 +298,49 @@ fn download_config_none_preserves_default() {
 }
 
 #[test]
+fn multiple_bindings_reach_the_keymap_in_configured_order() {
+    use crate::domain::keymap::{Action, KeyContext, Keymap, ResolveResult};
+    let file: FileConfig = toml::from_str(
+        r#"
+        [keys]
+        select_next_chat = ["j", "о", "Ctrl+N"]
+        open_chat = ["Enter", "l", "д", "Enter"]
+        select_first_chat = ["gg", "пп"]
+        quit = "Q"
+    "#,
+    )
+    .unwrap();
+    let mut config = AppConfig::default();
+    file.merge_into(&mut config).unwrap();
+    let mut map = Keymap::with_overrides(&config.keys.overrides);
+    let context = KeyContext::ChatList;
+    for (key, ctrl) in [("j", false), ("о", false), ("n", true)] {
+        assert_eq!(
+            map.resolve(key, ctrl, context),
+            ResolveResult::Action(Action::SelectNextChat, 1)
+        );
+    }
+    for key in ["g", "п"] {
+        assert_eq!(map.resolve(key, false, context), ResolveResult::Pending);
+        assert_eq!(
+            map.resolve(key, false, context),
+            ResolveResult::Action(Action::SelectFirstChat, 1)
+        );
+    }
+    assert_eq!(
+        map.resolve("Q", false, context),
+        ResolveResult::Action(Action::Quit, 1)
+    );
+    let open = map
+        .help_groups(context)
+        .into_iter()
+        .flat_map(|group| group.entries)
+        .find(|entry| entry.action_name == "open_chat")
+        .unwrap();
+    assert_eq!(open.key_label, "Enter / l / д");
+}
+
+#[test]
 fn deserialize_keys_section() {
     let toml = r#"
 [keys]
@@ -305,11 +348,23 @@ select_next_chat = "n"
 delete_message = "xx"
 "#;
     let config: FileConfig = toml::from_str(toml).unwrap();
-    let keys = config.keys.unwrap();
-    let overrides = keys.overrides.unwrap();
+    let mut keys = KeysConfig::default();
+    config.keys.unwrap().merge_into(&mut keys).unwrap();
+    let overrides = keys.overrides;
     assert_eq!(overrides.len(), 2);
-    assert_eq!(overrides.get("select_next_chat").unwrap(), "n");
-    assert_eq!(overrides.get("delete_message").unwrap(), "xx");
+    assert_eq!(overrides["select_next_chat"], ["n"]);
+    assert_eq!(overrides["delete_message"], ["xx"]);
+}
+
+#[test]
+fn empty_or_mixed_type_key_lists_are_rejected() {
+    let file: FileConfig = toml::from_str("[keys]\nquit = []").unwrap();
+    assert!(file.merge_into(&mut AppConfig::default()).is_err());
+    assert!(toml::from_str::<FileConfig>(
+        r#"[keys]
+        quit = ["q", 42]"#
+    )
+    .is_err());
 }
 
 #[test]
@@ -321,7 +376,7 @@ quit = "Q"
     let file: FileConfig = toml::from_str(toml).unwrap();
     let mut config = AppConfig::default();
     file.merge_into(&mut config).unwrap();
-    assert_eq!(config.keys.overrides.get("quit").unwrap(), "Q");
+    assert_eq!(config.keys.overrides["quit"], ["Q"]);
 }
 
 #[test]

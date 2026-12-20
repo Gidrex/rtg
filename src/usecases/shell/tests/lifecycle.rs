@@ -141,7 +141,7 @@ fn config_key_overrides_rebind_actions() {
         OrchestratorConfig {
             key_overrides: std::collections::HashMap::from([(
                 "show_help".to_owned(),
-                "H".to_owned(),
+                vec!["H".to_owned()],
             )]),
             ..OrchestratorConfig::default()
         },
@@ -151,6 +151,35 @@ fn config_key_overrides_rebind_actions() {
         .unwrap();
 
     assert!(o.state().help_visible());
+}
+
+#[test]
+fn alternative_keys_navigate_but_stay_literal_in_search_and_messages() {
+    let mut o = orchestrator_with_chats(vec![chat(1, "General"), chat(2, "Backend")]);
+    o.keymap = Keymap::with_overrides(&HashMap::from([
+        ("select_next_chat".into(), vec!["j".into(), "о".into()]),
+        (
+            "open_chat".into(),
+            vec!["Enter".into(), "l".into(), "д".into()],
+        ),
+        ("back_to_chat_list".into(), vec!["h".into(), "р".into()]),
+    ]));
+    for key in ["/", "о", "д"] {
+        o.handle_event(AppEvent::InputKey(KeyInput::new(key, false)))
+            .unwrap();
+    }
+    assert_eq!(o.state().chat_search().unwrap().query(), "од");
+    for key in ["esc", "о", "д"] {
+        o.handle_event(AppEvent::InputKey(KeyInput::new(key, false)))
+            .unwrap();
+    }
+    assert_eq!(o.state().open_chat().chat_id(), Some(2));
+    inject_messages(&mut o, 2, vec![message(1, "Hello")]);
+    for key in ["i", "р", "о", "л", "д"] {
+        o.handle_event(AppEvent::InputKey(KeyInput::new(key, false)))
+            .unwrap();
+    }
+    assert_eq!(o.state().message_input().text(), "ролд");
 }
 
 #[test]

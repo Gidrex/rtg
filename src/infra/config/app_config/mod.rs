@@ -247,7 +247,7 @@ pub struct OpenConfig {
     pub handlers: std::collections::HashMap<String, String>,
 }
 
-/// Key binding overrides: action_name → key pattern string.
+/// Key binding overrides: action_name → ordered alternative key patterns.
 ///
 /// Action names use snake_case matching `Action::display_name()`.
 /// Key patterns support: single keys (`j`), sequences (`dd`),
@@ -255,7 +255,7 @@ pub struct OpenConfig {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 pub struct KeysConfig {
     #[serde(flatten)]
-    pub overrides: std::collections::HashMap<String, String>,
+    pub overrides: std::collections::HashMap<String, Vec<String>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

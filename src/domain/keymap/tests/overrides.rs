@@ -43,7 +43,7 @@ fn key_pattern_parse_empty() {
 #[test]
 fn with_overrides_rebinds_action() {
     let mut overrides = std::collections::HashMap::new();
-    overrides.insert("select_next_chat".to_owned(), "n".to_owned());
+    overrides.insert("select_next_chat".to_owned(), vec!["n".to_owned()]);
     let mut km = Keymap::with_overrides(&overrides);
     assert_eq!(
         km.resolve("n", false, KeyContext::ChatList),
@@ -58,7 +58,7 @@ fn with_overrides_rebinds_action() {
 #[test]
 fn digit_override_takes_precedence_over_a_count_only_in_its_context() {
     let mut overrides = std::collections::HashMap::new();
-    overrides.insert("select_next_chat".to_owned(), "3".to_owned());
+    overrides.insert("select_next_chat".to_owned(), vec!["3".to_owned()]);
     let mut km = Keymap::with_overrides(&overrides);
     assert_eq!(
         km.resolve("3", false, KeyContext::ChatList),
@@ -77,7 +77,7 @@ fn digit_override_takes_precedence_over_a_count_only_in_its_context() {
 #[test]
 fn with_overrides_unknown_action_ignored() {
     let mut overrides = std::collections::HashMap::new();
-    overrides.insert("nonexistent_action".to_owned(), "x".to_owned());
+    overrides.insert("nonexistent_action".to_owned(), vec!["x".to_owned()]);
     let km = Keymap::with_overrides(&overrides);
     assert_eq!(km.bindings.len(), default_bindings().len());
 }
@@ -85,7 +85,7 @@ fn with_overrides_unknown_action_ignored() {
 #[test]
 fn with_overrides_sequence() {
     let mut overrides = std::collections::HashMap::new();
-    overrides.insert("delete_message".to_owned(), "xx".to_owned());
+    overrides.insert("delete_message".to_owned(), vec!["xx".to_owned()]);
     let mut km = Keymap::with_overrides(&overrides);
     assert_eq!(
         km.resolve("x", false, KeyContext::Messages),
@@ -145,7 +145,7 @@ fn action_conversion_rejects_unknown_names() {
 #[test]
 fn back_from_forum_can_be_remapped_via_override() {
     let mut overrides = std::collections::HashMap::new();
-    overrides.insert("back_from_forum".to_owned(), "b".to_owned());
+    overrides.insert("back_from_forum".to_owned(), vec!["b".to_owned()]);
     let mut km = Keymap::with_overrides(&overrides);
     assert_eq!(
         km.resolve("b", false, KeyContext::ForumTopicList),

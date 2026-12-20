@@ -54,26 +54,26 @@ impl Default for Keymap {
 }
 
 impl Keymap {
-    pub fn with_overrides(overrides: &std::collections::HashMap<String, String>) -> Self {
+    pub fn with_overrides(overrides: &std::collections::HashMap<String, Vec<String>>) -> Self {
         let mut keymap = Self::default();
-        for (action_name, key_str) in overrides {
+        for (action_name, keys) in overrides {
             let Some(action) = Action::from_name(action_name) else {
-                tracing::warn!(
-                    action_name,
-                    key_str,
-                    "unknown action in key config, skipping"
-                );
+                tracing::warn!(action_name, ?keys, "unknown action in key config, skipping");
                 continue;
             };
-            let Some(pattern) = KeyPattern::parse(key_str) else {
-                tracing::warn!(
-                    action_name,
-                    key_str,
-                    "invalid key pattern in config, skipping"
-                );
-                continue;
-            };
-            keymap.rebind(action, pattern);
+            let mut patterns = Vec::new();
+            for key in keys {
+                let Some(pattern) = KeyPattern::parse(key) else {
+                    tracing::warn!(action_name, key, "invalid key pattern in config, skipping");
+                    continue;
+                };
+                if !patterns.contains(&pattern) {
+                    patterns.push(pattern);
+                }
+            }
+            if !patterns.is_empty() {
+                keymap.rebind(action, &patterns);
+            }
         }
         keymap
     }
@@ -159,22 +159,25 @@ impl Keymap {
         ResolveResult::Action(action, multiplier)
     }
 
-    fn rebind(&mut self, action: Action, new_pattern: KeyPattern) {
-        let contexts: Vec<KeyContext> = self
-            .bindings
-            .iter()
-            .filter(|b| b.action == action)
-            .map(|b| b.context)
-            .collect();
-
-        self.bindings.retain(|b| b.action != action);
-
-        for ctx in contexts {
-            self.bindings.push(KeyBinding {
-                pattern: new_pattern.clone(),
-                action,
-                context: ctx,
-            });
+    fn rebind(&mut self, action: Action, patterns: &[KeyPattern]) {
+        // An action can have several defaults in the same context (Enter and l).
+        let mut contexts = Vec::new();
+        self.bindings.retain(|binding| {
+            if binding.action != action {
+                return true;
+            }
+            if !contexts.contains(&binding.context) {
+                contexts.push(binding.context);
+            }
+            false
+        });
+        for context in contexts {
+            self.bindings
+                .extend(patterns.iter().cloned().map(|pattern| KeyBinding {
+                    pattern,
+                    action,
+                    context,
+                }));
         }
     }
 
