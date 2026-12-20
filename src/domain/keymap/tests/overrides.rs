@@ -28,6 +28,11 @@ fn key_pattern_parse_sequence() {
 
 #[test]
 fn key_pattern_parse_special() {
+    for key in ["Up", "Down", "Left", "Right"] {
+        let pattern = KeyPattern::parse(key).unwrap();
+        assert_eq!(pattern, KeyPattern::single(key.to_lowercase()));
+        assert_eq!(pattern.display_label(), key);
+    }
     assert_eq!(
         KeyPattern::parse("Enter"),
         Some(KeyPattern::single("enter"))

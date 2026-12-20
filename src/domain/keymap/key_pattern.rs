@@ -33,6 +33,8 @@ impl KeyPattern {
                 "delete" => "Delete".to_owned(),
                 "left" => "Left".to_owned(),
                 "right" => "Right".to_owned(),
+                "up" => "Up".to_owned(),
+                "down" => "Down".to_owned(),
                 "home" => "Home".to_owned(),
                 "end" => "End".to_owned(),
                 _ => key.clone(),
@@ -54,7 +56,8 @@ impl KeyPattern {
         }
         let lower = s.to_lowercase();
         match lower.as_str() {
-            "enter" | "esc" | "backspace" | "delete" | "left" | "right" | "home" | "end" => {
+            "enter" | "esc" | "backspace" | "delete" | "left" | "right" | "up" | "down"
+            | "home" | "end" => {
                 return Some(Self::single(lower));
             }
             _ => {}
