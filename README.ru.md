@@ -175,8 +175,6 @@ max_auto_download_size = "10MB"
 dirs = ["~/Downloads", "~/Documents"]
 
 [keys]
-select_next_chat = ["j", "о"]
-open_chat = ["Enter", "l", "д"]
 quit = "Q"
 delete_message = "xx"
 ```

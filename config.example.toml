@@ -63,9 +63,9 @@ max_log_files = 3
 # columns = "auto"
 
 [keys]
-# Press `?` to see action names. Each action accepts a single pattern or
-# a non-empty array of alternatives. Both forms replace all defaults for
-# that action, so include any original keys you want to keep.
+# Override default key bindings. Keys are action names (snake_case),
+# values are key patterns. Action names are listed in the in-app help
+# menu (press `?`); use them here to remap.
 #
 # Key pattern formats:
 #   Single key:    "j", "?", "/"
@@ -74,9 +74,8 @@ max_log_files = 3
 #   Special keys:  "Enter", "Esc", "Backspace", "Delete", "Left", "Right", "Home", "End"
 #
 # Examples:
-# select_next_chat = ["j", "о"]
-# select_previous_chat = ["k", "л"]
-# open_chat = ["Enter", "l", "д"]
-# select_first_chat = ["gg", "пп"]
+# select_next_chat = "n"
+# select_previous_chat = "p"
+# delete_message = "xx"
 # quit = "Q"
 
